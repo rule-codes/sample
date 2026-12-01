@@ -1,0 +1,9 @@
+description: "Sample-statistics value types: sorted batches, streaming accumulators, averaging witnesses, regression, and baseline/current comparison."
+topics:
+  - primitives
+  - sample
+homepage: "https://rule.codes"
+readme:
+  family: E
+embedded-target: Sample
+layer: atoms
