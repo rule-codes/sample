@@ -75,7 +75,7 @@ extension Sample.Batch where Element: ~Copyable {
         comparator: Order.Comparator<Element>
     ) {
         guard count > 1 else { return }
-        for i in 1..<count {
+        (1..<count).forEach { i in
             var j = i
             while j > 0 {
                 let shouldSwap = unsafe comparator(
