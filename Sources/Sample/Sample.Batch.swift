@@ -1,3 +1,4 @@
+public import Cardinal
 public import Order
 
 extension Sample {
@@ -19,14 +20,17 @@ extension Sample.Batch where Element: ~Copyable {
 
 extension Sample.Batch: Swift::Copyable where Element: Swift::Copyable {}
 
+extension Sample.Batch: Swift::Sendable where Element: Swift::Sendable {}
+
 extension Sample.Batch where Element: ~Copyable {
 
     @inlinable
     public init(
-        count: Int,
+        count: Cardinal,
         sortedBy comparator: Order.Comparator<Element>,
         initializingWith body: (Int) -> Element
     ) {
+        let count = Int(bitPattern: count)
         let pointer = UnsafeMutablePointer<Element>.allocate(capacity: Swift::max(count, 1))
         (0..<count).forEach { i in
             unsafe (pointer + i).initialize(to: body(i))
@@ -35,9 +39,21 @@ extension Sample.Batch where Element: ~Copyable {
         self._storage = unsafe _SampleBatchStorage(base: pointer, count: count)
     }
 
+    @available(*, deprecated, message: "rewrite: init(count: Cardinal(UInt($0)), sortedBy: $1, initializingWith: $2)")
     @inlinable
-    public borrowing func withPercentile<R: ~Copyable>(
-        _ p: Double,
+    public init(
+        count: Int,
+        sortedBy comparator: Order.Comparator<Element>,
+        initializingWith body: (Int) -> Element
+    ) {
+        self.init(count: Cardinal(UInt(count)), sortedBy: comparator, initializingWith: body)
+    }
+
+    /// Lends `body` the element at fraction `p` of the sorted batch: 0 is the smallest, 1 the largest and 0.5 the
+    /// median. Nil when the batch is empty or `p` is outside 0...1.
+    @inlinable
+    public borrowing func with<R: ~Copyable>(
+        percentile p: Double,
         _ body: (borrowing Element) -> R
     ) -> R? {
         guard count > 0, (0.0...1.0).contains(p) else { return nil }
@@ -47,22 +63,31 @@ extension Sample.Batch where Element: ~Copyable {
         return unsafe body((self._storage.base + clamped).pointee)
     }
 
+    @available(*, deprecated, renamed: "with(percentile:_:)")
+    @inlinable
+    public borrowing func withPercentile<R: ~Copyable>(
+        _ p: Double,
+        _ body: (borrowing Element) -> R
+    ) -> R? {
+        with(percentile: p, body)
+    }
+
+    @available(*, deprecated, message: "rewrite: with(percentile: 0, $0)")
     @inlinable
     public borrowing func withMin<R: ~Copyable>(_ body: (borrowing Element) -> R) -> R? {
-        guard count > 0 else { return nil }
-        return unsafe body(self._storage.base.pointee)
+        with(percentile: 0, body)
     }
 
+    @available(*, deprecated, message: "rewrite: with(percentile: 1, $0)")
     @inlinable
     public borrowing func withMax<R: ~Copyable>(_ body: (borrowing Element) -> R) -> R? {
-        guard count > 0 else { return nil }
-
-        return unsafe body((self._storage.base + count - 1).pointee)
+        with(percentile: 1, body)
     }
 
+    @available(*, deprecated, message: "rewrite: with(percentile: 0.5, $0)")
     @inlinable
     public borrowing func withMedian<R: ~Copyable>(_ body: (borrowing Element) -> R) -> R? {
-        withPercentile(0.5, body)
+        with(percentile: 0.5, body)
     }
 }
 

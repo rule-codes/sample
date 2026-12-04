@@ -24,7 +24,7 @@ extension `Sample Time Tests` {
             ])
             #expect(batch.sum(using: averaging) == .milliseconds(1500))
             #expect(batch.mean(using: averaging) == .milliseconds(500))
-            #expect(batch.standardDeviation(using: averaging) == .seconds(1))
+            #expect(batch.deviation(.standard, using: averaging) == .seconds(1))
         }
 
         @Test func `duration sampling adopts the lower projection and preserves the scalar conversion`() {

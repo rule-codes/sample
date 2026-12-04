@@ -18,10 +18,11 @@ extension Sample {
 
 extension Sample.Trend {
 
-    public static func mannKendall<Observations: Swift::Sequence>(
+    /// The Mann–Kendall trend of `observations`, in sequence order, of the value `value` gives each.
+    public init<Observations: Swift::Sequence>(
         _ observations: Observations,
         value: (Observations.Element) -> Double
-    ) -> Self {
+    ) {
         var values: [Double] = []
         var excludedCount = 0
 
@@ -71,7 +72,7 @@ extension Sample.Trend {
             standardized = 0
         }
 
-        return Self(
+        self.init(
             statistic: statistic,
             variance: variance,
             standardized: standardized,
@@ -79,5 +80,13 @@ extension Sample.Trend {
             excluded: excludedCount,
             ties: frequencies.values.count { $0 > 1 }
         )
+    }
+
+    @available(*, deprecated, message: "rewrite: init($0, value: $1)")
+    public static func mannKendall<Observations: Swift::Sequence>(
+        _ observations: Observations,
+        value: (Observations.Element) -> Double
+    ) -> Self {
+        Self(observations, value: value)
     }
 }

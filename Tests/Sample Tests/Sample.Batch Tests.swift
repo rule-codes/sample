@@ -1,3 +1,4 @@
+import Cardinal
 import Sample
 import Testing
 
@@ -61,16 +62,16 @@ extension `Sample.Batch Tests` {
 
         @Test
         func `Borrowed sample accessors expose the minimum maximum and median`() {
-            let batch = Sample.Batch(count: 3, sortedBy: .ascending) { i in
+            let batch = Sample.Batch(count: Cardinal(3), sortedBy: .ascending) { i in
                 [30, 10, 20][i]
             }
-            let minVal = batch.withMin { $0 }
+            let minVal = batch.with(percentile: 0) { $0 }
             #expect(minVal == 10)
 
-            let maxVal = batch.withMax { $0 }
+            let maxVal = batch.with(percentile: 1) { $0 }
             #expect(maxVal == 30)
 
-            let medVal = batch.withMedian { $0 }
+            let medVal = batch.with(percentile: 0.5) { $0 }
             #expect(medVal == 20)
         }
 
@@ -114,22 +115,22 @@ extension `Sample.Batch Tests` {
 
         @Test
         func `Borrowed percentiles just outside zero to one have no observation`() {
-            let batch = Sample.Batch(count: 4, sortedBy: .ascending) { i in [1.0, 2.0, 3.0, 4.0][i] }
-            #expect(batch.withPercentile(-0.1) { $0 } == nil)
-            #expect(batch.withPercentile(-Double.leastNonzeroMagnitude) { $0 } == nil)
-            #expect(batch.withPercentile(1.0.nextUp) { $0 } == nil)
-            #expect(batch.withPercentile(1.5) { $0 } == nil)
-            #expect(batch.withPercentile(0.0) { $0 } == 1.0)
-            #expect(batch.withPercentile(1.0) { $0 } == 4.0)
+            let batch = Sample.Batch(count: Cardinal(4), sortedBy: .ascending) { i in [1.0, 2.0, 3.0, 4.0][i] }
+            #expect(batch.with(percentile: -0.1) { $0 } == nil)
+            #expect(batch.with(percentile: -Double.leastNonzeroMagnitude) { $0 } == nil)
+            #expect(batch.with(percentile: 1.0.nextUp) { $0 } == nil)
+            #expect(batch.with(percentile: 1.5) { $0 } == nil)
+            #expect(batch.with(percentile: 0.0) { $0 } == 1.0)
+            #expect(batch.with(percentile: 1.0) { $0 } == 4.0)
         }
 
         @Test
         func `Borrowed non-finite and far negative percentiles have no observation`() {
-            let batch = Sample.Batch(count: 4, sortedBy: .ascending) { i in [1.0, 2.0, 3.0, 4.0][i] }
-            #expect(batch.withPercentile(-1.0) { $0 } == nil)
-            #expect(batch.withPercentile(.nan) { $0 } == nil)
-            #expect(batch.withPercentile(.infinity) { $0 } == nil)
-            #expect(batch.withPercentile(-.infinity) { $0 } == nil)
+            let batch = Sample.Batch(count: Cardinal(4), sortedBy: .ascending) { i in [1.0, 2.0, 3.0, 4.0][i] }
+            #expect(batch.with(percentile: -1.0) { $0 } == nil)
+            #expect(batch.with(percentile: .nan) { $0 } == nil)
+            #expect(batch.with(percentile: .infinity) { $0 } == nil)
+            #expect(batch.with(percentile: -.infinity) { $0 } == nil)
         }
 
         @Test
@@ -174,7 +175,7 @@ extension `Sample.Batch Tests` {
 
         @Test
         func `Percentiles just below one select the maximum of a large batch`() {
-            let batch = Sample.Batch(count: 1000, sortedBy: .ascending) { i in Double(i) }
+            let batch = Sample.Batch(count: Cardinal(1000), sortedBy: .ascending) { i in Double(i) }
             #expect(batch.percentile(0.999) == 999.0)
             #expect(batch.percentile(1.0.nextDown) == 999.0)
             #expect(batch.percentile(1.0) == 999.0)
@@ -184,7 +185,7 @@ extension `Sample.Batch Tests` {
         @Test
         func `Every valid percentile selects the truncated index of a small batch`() {
             (1...9).forEach { count in
-                let batch = Sample.Batch(count: count, sortedBy: .ascending) { i in i }
+                let batch = Sample.Batch(count: Cardinal(UInt(count)), sortedBy: .ascending) { i in i }
                 let percentiles = (0...64).map { Double($0) / 64 } + [Double.leastNonzeroMagnitude, 1.0.nextDown]
                 for p in percentiles {
                     let expected = Swift::min(Int(Double(count) * p), count - 1)

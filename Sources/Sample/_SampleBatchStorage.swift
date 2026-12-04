@@ -1,7 +1,7 @@
 @safe
 @usableFromInline
 
-final class _SampleBatchStorage<Element: ~Copyable>: @unchecked Sendable {
+final class _SampleBatchStorage<Element: ~Copyable> {
 
     @usableFromInline
     let base: UnsafeMutablePointer<Element>
@@ -20,3 +20,8 @@ final class _SampleBatchStorage<Element: ~Copyable>: @unchecked Sendable {
         unsafe base.deallocate()
     }
 }
+
+// swift-linter:disable:next unchecked sendable without reason
+// REASON: The storage is immutable after its initializer: the pointer and the count are written once and no member
+// writes through the pointer, so a Sendable element is all that crosses threads.
+extension _SampleBatchStorage: @unchecked Sendable where Element: Sendable & ~Copyable {}

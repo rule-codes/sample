@@ -74,8 +74,8 @@ extension `Sample.Comparison Tests` {
                 metric: .mean,
                 polarity: .lowerIsBetter
             )
-            #expect(comparison.exceedsTolerance(0.10))
-            #expect(!comparison.exceedsTolerance(0.20))
+            #expect(comparison.exceeds(tolerance: 0.10))
+            #expect(!comparison.exceeds(tolerance: 0.20))
         }
 
         @Test
