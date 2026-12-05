@@ -13,7 +13,7 @@ extension Sample.Batch where Element: Copyable & Sendable {
     }
 }
 
-extension Sample.Batch where Element == Duration {
+extension Sample.Batch where Element == Swift.Duration {
 
     @inlinable
     public var coefficientOfVariation: Double? {

@@ -8,7 +8,7 @@ extension `Sample Time Tests` {
     @Suite
     struct `Duration sampling retains temporal units` {
         @Test func `duration averaging projects and embeds signed fractional seconds`() {
-            let averaging = Sample.Averaging<Duration>.duration
+            let averaging = Sample.Averaging<Swift.Duration>.duration
             #expect(averaging.zero == .zero)
             #expect(averaging.project(.milliseconds(1250)) == 1.25)
             #expect(averaging.project(.milliseconds(-1250)) == -1.25)
@@ -18,9 +18,9 @@ extension `Sample Time Tests` {
         }
 
         @Test func `duration samples retain their sum mean and dispersion`() {
-            let averaging = Sample.Averaging<Duration>.duration
+            let averaging = Sample.Averaging<Swift.Duration>.duration
             let batch = Sample.Batch([
-                Duration.milliseconds(-500), .milliseconds(500), .milliseconds(1500),
+                Swift.Duration.milliseconds(-500), .milliseconds(500), .milliseconds(1500),
             ])
             #expect(batch.sum(using: averaging) == .milliseconds(1500))
             #expect(batch.mean(using: averaging) == .milliseconds(500))
@@ -28,17 +28,17 @@ extension `Sample Time Tests` {
         }
 
         @Test func `duration sampling adopts the lower projection and preserves the scalar conversion`() {
-            let averaging = Sample.Averaging<Duration>.duration
-            let duration = Duration(
+            let averaging = Sample.Averaging<Swift.Duration>.duration
+            let duration = Swift.Duration(
                 secondsComponent: 1000,
                 attosecondsComponent: 250_000_000_000_000_000
             )
             #expect(averaging.project(duration) == 1000.25)
-            #expect(duration.inSeconds.bitPattern == 4_652_009_507_864_444_927)
+            #expect(duration.in.seconds.bitPattern == 4_652_009_507_864_444_927)
         }
 
         @Test func `duration projection accepts the full native storage range`() {
-            let averaging = Sample.Averaging<Duration>.duration
+            let averaging = Sample.Averaging<Swift.Duration>.duration
             #expect(averaging.project(.init(attoseconds: .max)).bitPattern == 0x4422_725d_d1d2_43ac)
             #expect(averaging.project(.init(attoseconds: .min)).bitPattern == 0xc422_725d_d1d2_43ac)
         }

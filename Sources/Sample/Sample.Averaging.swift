@@ -1,4 +1,3 @@
-public import Time
 public import Witness
 
 extension Sample {
@@ -35,7 +34,7 @@ extension Sample {
 
 extension Sample.Averaging: Swift::Sendable where Element: Swift::Sendable {}
 
-extension Sample.Averaging where Element == Duration {
+extension Sample.Averaging where Element == Swift.Duration {
 
     @inlinable
     public static var duration: Self {

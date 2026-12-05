@@ -17,13 +17,13 @@ extension Sample.Batch where Element: Copyable & Sendable {
     }
 }
 
-extension Sample.Batch where Element == Duration {
+extension Sample.Batch where Element == Swift.Duration {
 
     @inlinable
-    public var mean: Duration? { mean(using: .duration) }
+    public var mean: Swift.Duration? { mean(using: .duration) }
 
     @inlinable
-    public var sum: Duration? { sum(using: .duration) }
+    public var sum: Swift.Duration? { sum(using: .duration) }
 }
 
 extension Sample.Batch where Element == Double {

@@ -41,7 +41,7 @@ extension `Sample.Batch+MedianAbsoluteDeviation Tests` {
 
         @Test
         func `Duration samples preserve the duration unit of median absolute deviation`() {
-            let batch = Sample.Batch<Duration>([
+            let batch = Sample.Batch<Swift.Duration>([
                 .seconds(1), .seconds(2), .seconds(3), .seconds(4), .seconds(5),
             ])
             #expect(batch.medianAbsoluteDeviation == .seconds(1))
@@ -82,7 +82,7 @@ extension `Sample.Batch+MedianAbsoluteDeviation Tests` {
 
         @Test
         func `Duration sample outlier counting identifies a distant duration`() {
-            let batch = Sample.Batch<Duration>([
+            let batch = Sample.Batch<Swift.Duration>([
                 .seconds(1), .seconds(2), .seconds(3), .seconds(4), .seconds(100),
             ])
             #expect(batch.outlierCount() == 1)

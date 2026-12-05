@@ -72,7 +72,7 @@ extension Sample.Comparison {
     }
 }
 
-extension Sample.Comparison where Element == Duration {
+extension Sample.Comparison where Element == Swift.Duration {
 
     @inlinable
     public var change: Double? {

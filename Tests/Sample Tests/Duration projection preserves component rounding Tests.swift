@@ -6,10 +6,10 @@ enum `Duration projection preserves component rounding Tests` {}
 extension `Duration projection preserves component rounding Tests` {
     @Suite struct `Duration projection preserves component rounding` {
         @Test func `projection matches native components throughout their representable domain`() {
-            let averaging = Sample.Averaging<Duration>.duration
+            let averaging = Sample.Averaging<Swift.Duration>.duration
 
             func verify(seconds: Int64, attoseconds: Int64) {
-                let duration = Duration(secondsComponent: seconds, attosecondsComponent: attoseconds)
+                let duration = Swift.Duration(secondsComponent: seconds, attosecondsComponent: attoseconds)
                 let components = duration.components
                 let expected = Double(components.seconds) + Double(components.attoseconds) / 1e18
                 #expect(averaging.project(duration).bitPattern == expected.bitPattern)
@@ -45,19 +45,19 @@ extension `Duration projection preserves component rounding Tests` {
 
         @Test(arguments: [Int128.min, .min + 1, .max - 1, .max])
         func `projection accepts durations beyond the native component extent`(attoseconds: Int128) {
-            let projected = Sample.Averaging<Duration>.duration.project(.init(attoseconds: attoseconds))
+            let projected = Sample.Averaging<Swift.Duration>.duration.project(.init(attoseconds: attoseconds))
             let expected: UInt64 = attoseconds < 0 ? 0xc422_725d_d1d2_43ac : 0x4422_725d_d1d2_43ac
             #expect(projected.bitPattern == expected)
             #expect(projected.isFinite)
         }
 
         @Test func `sampling and scalar conversions retain their distinct fractional rounding`() {
-            let duration = Duration(
+            let duration = Swift.Duration(
                 secondsComponent: 1000,
                 attosecondsComponent: 250_000_000_000_000_000
             )
-            #expect(Sample.Averaging<Duration>.duration.project(duration) == 1000.25)
-            #expect(duration.inSeconds.bitPattern == 4_652_009_507_864_444_927)
+            #expect(Sample.Averaging<Swift.Duration>.duration.project(duration) == 1000.25)
+            #expect(duration.in.seconds.bitPattern == 4_652_009_507_864_444_927)
         }
     }
 }

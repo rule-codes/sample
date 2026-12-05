@@ -43,13 +43,13 @@ extension `Sample.Batch+CoefficientOfVariation Tests` {
 
         @Test
         func `Equal duration samples have zero coefficient of variation`() {
-            let batch = Sample.Batch<Duration>([.seconds(1), .seconds(1), .seconds(1)])
+            let batch = Sample.Batch<Swift.Duration>([.seconds(1), .seconds(1), .seconds(1)])
             #expect(batch.coefficientOfVariation == 0.0)
         }
 
         @Test
         func `Varying duration samples have a positive coefficient of variation`() {
-            let batch = Sample.Batch<Duration>([
+            let batch = Sample.Batch<Swift.Duration>([
                 .seconds(10), .seconds(20), .seconds(30), .seconds(40), .seconds(50),
             ])
             let cv = batch.coefficientOfVariation!

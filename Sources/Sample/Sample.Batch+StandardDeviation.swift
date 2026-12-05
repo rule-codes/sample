@@ -17,10 +17,10 @@ extension Sample.Batch where Element: Copyable & Sendable {
     }
 }
 
-extension Sample.Batch where Element == Duration {
+extension Sample.Batch where Element == Swift.Duration {
 
     @inlinable
-    public var standardDeviation: Duration? {
+    public var standardDeviation: Swift.Duration? {
         standardDeviation(using: .duration)
     }
 }
