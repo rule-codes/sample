@@ -41,7 +41,7 @@ extension `Sample.Averaging Tests` {
         @Test
         func `Sample standard deviation uses the sample variance denominator`() {
             let batch = Sample.Batch([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0])
-            let stddev = batch.standardDeviation
+            let stddev = batch.deviation(.standard)
             #expect(stddev != nil)
 
             let expected = (32.0 / 7.0).squareRoot()
@@ -51,13 +51,13 @@ extension `Sample.Averaging Tests` {
         @Test
         func `A single sample has no sample standard deviation`() {
             let batch = Sample.Batch([42.0])
-            #expect(batch.standardDeviation == nil)
+            #expect(batch.deviation(.standard) == nil)
         }
 
         @Test
         func `Empty sample batches have no standard deviation`() {
             let batch = Sample.Batch<Double>([], sortedBy: .ascending)
-            #expect(batch.standardDeviation == nil)
+            #expect(batch.deviation(.standard) == nil)
         }
 
         @Test
