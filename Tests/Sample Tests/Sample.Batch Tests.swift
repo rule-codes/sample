@@ -184,7 +184,7 @@ extension `Sample.Batch Tests` {
 
         @Test
         func `Every valid percentile selects the truncated index of a small batch`() {
-            (1...9).forEach { count in
+            for count in (1...9) {
                 let batch = Sample.Batch(count: Cardinal(UInt(count)), sortedBy: .ascending) { i in i }
                 let percentiles = (0...64).map { Double($0) / 64 } + [Double.leastNonzeroMagnitude, 1.0.nextDown]
                 for p in percentiles {

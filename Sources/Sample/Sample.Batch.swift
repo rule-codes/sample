@@ -32,7 +32,7 @@ extension Sample.Batch where Element: ~Copyable {
     ) {
         let count = Int(bitPattern: count)
         let pointer = UnsafeMutablePointer<Element>.allocate(capacity: Swift::max(count, 1))
-        (0..<count).forEach { i in
+        for i in (0..<count) {
             unsafe (pointer + i).initialize(to: body(i))
         }
         unsafe Self._insertionSort(pointer, count: count, comparator: comparator)
@@ -100,7 +100,7 @@ extension Sample.Batch where Element: ~Copyable {
         comparator: Order.Comparator<Element>
     ) {
         guard count > 1 else { return }
-        (1..<count).forEach { i in
+        for i in (1..<count) {
             var j = i
             while j > 0 {
                 let shouldSwap = unsafe comparator(

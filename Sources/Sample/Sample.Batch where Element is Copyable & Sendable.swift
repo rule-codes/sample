@@ -6,7 +6,7 @@ extension Sample.Batch where Element: Copyable & Sendable {
     public func sum(using averaging: Sample.Averaging<Element>) -> Element? {
         guard count > 0 else { return nil }
         var result = averaging.zero
-        (0..<count).forEach { i in
+        for i in (0..<count) {
             result = averaging.adding(result, unsafe self._storage.base[i])
         }
         return result
@@ -29,7 +29,7 @@ extension Sample.Batch where Element: Copyable & Sendable {
             guard count > 1, let m = mean(using: averaging) else { return nil }
             let meanDouble = averaging.project(m)
             var sumSquares: Double = 0
-            (0..<count).forEach { i in
+            for i in (0..<count) {
                 let diff = averaging.project(unsafe self._storage.base[i]) - meanDouble
                 sumSquares += diff * diff
             }
@@ -41,7 +41,7 @@ extension Sample.Batch where Element: Copyable & Sendable {
             let medianDouble = averaging.project(med)
             var deviations: [Double] = []
             deviations.reserveCapacity(count)
-            (0..<count).forEach { i in
+            for i in (0..<count) {
                 deviations.append(Swift::abs(averaging.project(unsafe self._storage.base[i]) - medianDouble))
             }
             deviations.sort()
@@ -106,7 +106,7 @@ extension Sample.Batch where Element: Copyable & Sendable {
         guard madDouble > 0 else { return 0 }
 
         var outliers: UInt = 0
-        (0..<self.count).forEach { i in
+        for i in (0..<self.count) {
             let deviation = Swift::abs(averaging.project(unsafe self._storage.base[i]) - medianDouble)
             if deviation > k * madDouble {
                 outliers += 1
