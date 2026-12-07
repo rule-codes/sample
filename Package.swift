@@ -28,10 +28,6 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/witness",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/time",
             branch: "main"
         ),
@@ -41,7 +37,6 @@ let package = Package(
             name: "Sample",
             dependencies: [
                 .product(name: "Time", package: "time"),
-                .product(name: "Witness", package: "witness"),
                 .product(name: "Algebra", package: "algebra"),
                 .product(name: "Order", package: "order"),
                 .product(name: "Cardinal", package: "cardinal"),

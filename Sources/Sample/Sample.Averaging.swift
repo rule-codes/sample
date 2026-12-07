@@ -1,9 +1,8 @@
-public import Witness
 
 extension Sample {
 
     @frozen
-    public struct Averaging<Element>: Witness.`Protocol` {
+    public struct Averaging<Element> {
 
         public var zero: Element
 
