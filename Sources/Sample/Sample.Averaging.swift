@@ -1,4 +1,3 @@
-
 extension Sample {
 
     @frozen
