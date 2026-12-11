@@ -1,6 +1,6 @@
 extension Sample {
 
-    @frozen
+    // UNFROZEN: a witness of the operations an average needs, which gains operations as statistics grow.
     public struct Averaging<Element> {
 
         public var zero: Element

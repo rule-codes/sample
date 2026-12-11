@@ -2,7 +2,7 @@ public import Algebra
 
 extension Sample {
 
-    @frozen
+    // UNFROZEN: a running summary that gains statistics, such as a sum of squares for a variance.
     public struct Accumulator: Sendable, Hashable {
 
         public var count: UInt64
