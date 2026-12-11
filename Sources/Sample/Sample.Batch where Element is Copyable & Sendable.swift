@@ -18,7 +18,6 @@ extension Sample.Batch where Element: Copyable & Sendable {
         return averaging.dividing(total, count)
     }
 
-    /// The deviation `kind` of the batch. Nil below two observations for `.standard`, and for an empty batch.
     @inlinable
     public func deviation(
         _ kind: Sample.Deviation,
@@ -70,8 +69,6 @@ extension Sample.Batch where Element: Copyable & Sendable {
         deviation(.medianAbsolute, using: averaging)
     }
 
-    /// The coefficient of variation: the standard deviation over the mean, as a percentage. Nil below two
-    /// observations and when the projected mean is zero.
     @inlinable
     public func variation(
         using averaging: Sample.Averaging<Element>
@@ -92,7 +89,6 @@ extension Sample.Batch where Element: Copyable & Sendable {
         variation(using: averaging)
     }
 
-    /// The number of observations farther from the median than `k` median absolute deviations.
     @inlinable
     public func outliers(
         using averaging: Sample.Averaging<Element>,

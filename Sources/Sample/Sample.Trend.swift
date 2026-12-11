@@ -18,7 +18,6 @@ extension Sample {
 
 extension Sample.Trend {
 
-    /// The Mann–Kendall trend of `observations`, in sequence order, of the value `value` gives each.
     public init<Observations: Swift::Sequence>(
         _ observations: Observations,
         value: (Observations.Element) -> Double

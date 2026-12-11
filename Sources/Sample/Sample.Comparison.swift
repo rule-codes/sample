@@ -62,7 +62,6 @@ extension Sample.Comparison {
         }
     }
 
-    /// Whether the relative change is larger than `tolerance` in either direction.
     @inlinable
     public func exceeds(
         tolerance: Double,

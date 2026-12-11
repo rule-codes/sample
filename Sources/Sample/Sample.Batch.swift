@@ -49,8 +49,6 @@ extension Sample.Batch where Element: ~Copyable {
         self.init(count: Cardinal(UInt(count)), sortedBy: comparator, initializingWith: body)
     }
 
-    /// Lends `body` the element at fraction `p` of the sorted batch: 0 is the smallest, 1 the largest and 0.5 the
-    /// median. Nil when the batch is empty or `p` is outside 0...1.
     @inlinable
     public borrowing func with<R: ~Copyable>(
         percentile p: Double,
