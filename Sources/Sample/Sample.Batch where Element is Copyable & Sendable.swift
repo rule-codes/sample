@@ -38,17 +38,18 @@ extension Sample.Batch where Element: Copyable & Sendable {
         case .medianAbsolute:
             guard count > 0, let med = median else { return nil }
             let medianDouble = averaging.project(med)
-            var deviations: [Double] = []
-            deviations.reserveCapacity(count)
-            for i in (0..<count) {
-                deviations.append(Swift::abs(averaging.project(unsafe self._storage.base[i]) - medianDouble))
+            let madDouble = withUnsafeTemporaryAllocation(of: Double.self, capacity: count) { deviations in
+                for i in (0..<count) {
+                    let deviation = Swift::abs(averaging.project(unsafe self._storage.base[i]) - medianDouble)
+                    unsafe deviations.initializeElement(at: i, to: deviation)
+                }
+                var sorted = unsafe deviations
+                unsafe sorted.sort()
+                let middle = count / 2
+                return unsafe count % 2 == 1
+                    ? deviations[middle]
+                    : (deviations[middle - 1] + deviations[middle]) / 2.0
             }
-            deviations.sort()
-            let middle = deviations.count / 2
-            let madDouble =
-                deviations.count % 2 == 1
-                ? deviations[middle]
-                : (deviations[middle - 1] + deviations[middle]) / 2.0
             return averaging.embed(madDouble)
         }
     }

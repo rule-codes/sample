@@ -49,12 +49,11 @@ extension Sample.Batch where Element: Copyable {
 
     @inlinable
     public init(_ values: [Element], sortedBy comparator: Order.Comparator<Element>) {
-        let sorted = values.sorted { comparator($0, $1).isLess }
-        let count = sorted.count
+        let count = values.count
         let pointer = UnsafeMutablePointer<Element>.allocate(capacity: Swift::max(count, 1))
-        for i in (0..<count) {
-            unsafe (pointer + i).initialize(to: sorted[i])
-        }
+        var buffer = unsafe UnsafeMutableBufferPointer(start: pointer, count: count)
+        _ = unsafe buffer.initialize(from: values)
+        unsafe buffer.sort { comparator($0, $1).isLess }
         self._storage = unsafe _SampleBatchStorage(base: pointer, count: count)
     }
 }

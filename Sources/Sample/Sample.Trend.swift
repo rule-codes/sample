@@ -23,6 +23,7 @@ extension Sample.Trend {
         value: (Observations.Element) -> Double
     ) {
         var values: [Double] = []
+        values.reserveCapacity(observations.underestimatedCount)
         var excludedCount = 0
 
         for observation in observations {
@@ -47,18 +48,23 @@ extension Sample.Trend {
             }
         }
 
-        var frequencies: [Double: Int] = [:]
-        for value in values {
-            frequencies[value, default: 0] += 1
-        }
-
         let sampleCount = values.count
         let count = Double(sampleCount)
         let uncorrected = count * (count - 1) * (2 * count + 5)
-        let tieCorrection = frequencies.values.reduce(into: 0.0) { correction, frequency in
-            guard frequency > 1 else { return }
-            let count = Double(frequency)
-            correction += count * (count - 1) * (2 * count + 5)
+        values.sort()
+        var tieCorrection = 0.0
+        var ties = 0
+        var start = values.startIndex
+        while start < values.endIndex {
+            var end = values.index(after: start)
+            while end < values.endIndex, values[end] == values[start] { end = values.index(after: end) }
+            let frequency = values.distance(from: start, to: end)
+            if frequency > 1 {
+                let count = Double(frequency)
+                tieCorrection += count * (count - 1) * (2 * count + 5)
+                ties += 1
+            }
+            start = end
         }
         let variance = sampleCount > 1 ? (uncorrected - tieCorrection) / 18 : 0
 
@@ -77,7 +83,7 @@ extension Sample.Trend {
             standardized: standardized,
             included: sampleCount,
             excluded: excludedCount,
-            ties: frequencies.values.count { $0 > 1 }
+            ties: ties
         )
     }
 
