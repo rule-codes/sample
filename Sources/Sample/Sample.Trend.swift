@@ -51,20 +51,15 @@ extension Sample.Trend {
         let sampleCount = values.count
         let count = Double(sampleCount)
         let uncorrected = count * (count - 1) * (2 * count + 5)
-        values.sort()
         var tieCorrection = 0.0
         var ties = 0
-        var start = values.startIndex
-        while start < values.endIndex {
-            var end = values.index(after: start)
-            while end < values.endIndex, values[end] == values[start] { end = values.index(after: end) }
-            let frequency = values.distance(from: start, to: end)
+        for index in values.indices where !values[..<index].contains(values[index]) {
+            let frequency = values[index...].count { $0 == values[index] }
             if frequency > 1 {
                 let count = Double(frequency)
                 tieCorrection += count * (count - 1) * (2 * count + 5)
                 ties += 1
             }
-            start = end
         }
         let variance = sampleCount > 1 ? (uncorrected - tieCorrection) / 18 : 0
 
