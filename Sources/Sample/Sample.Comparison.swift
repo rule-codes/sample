@@ -70,15 +70,6 @@ extension Sample.Comparison {
         guard let delta = change(using: averaging) else { return false }
         return Swift::abs(delta) > tolerance
     }
-
-    @available(*, deprecated, renamed: "exceeds(tolerance:using:)")
-    @inlinable
-    public func exceedsTolerance(
-        _ tolerance: Double,
-        using averaging: Sample.Averaging<Element>
-    ) -> Bool {
-        exceeds(tolerance: tolerance, using: averaging)
-    }
 }
 
 extension Sample.Comparison where Element == Swift.Duration {
@@ -102,12 +93,6 @@ extension Sample.Comparison where Element == Swift.Duration {
     public func exceeds(tolerance: Double) -> Bool {
         exceeds(tolerance: tolerance, using: .duration)
     }
-
-    @available(*, deprecated, renamed: "exceeds(tolerance:)")
-    @inlinable
-    public func exceedsTolerance(_ tolerance: Double) -> Bool {
-        exceeds(tolerance: tolerance)
-    }
 }
 
 extension Sample.Comparison where Element == Double {
@@ -130,11 +115,5 @@ extension Sample.Comparison where Element == Double {
     @inlinable
     public func exceeds(tolerance: Double) -> Bool {
         exceeds(tolerance: tolerance, using: .real)
-    }
-
-    @available(*, deprecated, renamed: "exceeds(tolerance:)")
-    @inlinable
-    public func exceedsTolerance(_ tolerance: Double) -> Bool {
-        exceeds(tolerance: tolerance)
     }
 }

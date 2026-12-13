@@ -54,22 +54,6 @@ extension Sample.Batch where Element: Copyable & Sendable {
         }
     }
 
-    @available(*, deprecated, message: "rewrite: deviation(.standard, using: $0)")
-    @inlinable
-    public func standardDeviation(
-        using averaging: Sample.Averaging<Element>
-    ) -> Element? {
-        deviation(.standard, using: averaging)
-    }
-
-    @available(*, deprecated, message: "rewrite: deviation(.medianAbsolute, using: $0)")
-    @inlinable
-    public func medianAbsoluteDeviation(
-        using averaging: Sample.Averaging<Element>
-    ) -> Element? {
-        deviation(.medianAbsolute, using: averaging)
-    }
-
     @inlinable
     public func variation(
         using averaging: Sample.Averaging<Element>
@@ -80,14 +64,6 @@ extension Sample.Batch where Element: Copyable & Sendable {
         let meanDouble = averaging.project(m)
         guard meanDouble != 0 else { return nil }
         return (averaging.project(sd) / meanDouble) * 100.0
-    }
-
-    @available(*, deprecated, renamed: "variation(using:)")
-    @inlinable
-    public func coefficientOfVariation(
-        using averaging: Sample.Averaging<Element>
-    ) -> Double? {
-        variation(using: averaging)
     }
 
     @inlinable
@@ -110,14 +86,5 @@ extension Sample.Batch where Element: Copyable & Sendable {
             }
         }
         return Cardinal(outliers)
-    }
-
-    @available(*, deprecated, renamed: "outliers(using:threshold:)")
-    @inlinable
-    public func outlierCount(
-        using averaging: Sample.Averaging<Element>,
-        threshold k: Double = 3.0
-    ) -> Int? {
-        outliers(using: averaging, threshold: k).map(Int.init(bitPattern:))
     }
 }

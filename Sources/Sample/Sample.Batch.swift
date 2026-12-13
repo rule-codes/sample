@@ -39,16 +39,6 @@ extension Sample.Batch where Element: ~Copyable {
         self._storage = unsafe _SampleBatchStorage(base: pointer, count: count)
     }
 
-    @available(*, deprecated, message: "rewrite: init(count: Cardinal(UInt($0)), sortedBy: $1, initializingWith: $2)")
-    @inlinable
-    public init(
-        count: Int,
-        sortedBy comparator: Order.Comparator<Element>,
-        initializingWith body: (Int) -> Element
-    ) {
-        self.init(count: Cardinal(UInt(count)), sortedBy: comparator, initializingWith: body)
-    }
-
     @inlinable
     public borrowing func with<R: ~Copyable>(
         percentile p: Double,
@@ -59,33 +49,6 @@ extension Sample.Batch where Element: ~Copyable {
 
         let clamped = Swift::min(index, count - 1)
         return unsafe body((self._storage.base + clamped).pointee)
-    }
-
-    @available(*, deprecated, renamed: "with(percentile:_:)")
-    @inlinable
-    public borrowing func withPercentile<R: ~Copyable>(
-        _ p: Double,
-        _ body: (borrowing Element) -> R
-    ) -> R? {
-        with(percentile: p, body)
-    }
-
-    @available(*, deprecated, message: "rewrite: with(percentile: 0, $0)")
-    @inlinable
-    public borrowing func withMin<R: ~Copyable>(_ body: (borrowing Element) -> R) -> R? {
-        with(percentile: 0, body)
-    }
-
-    @available(*, deprecated, message: "rewrite: with(percentile: 1, $0)")
-    @inlinable
-    public borrowing func withMax<R: ~Copyable>(_ body: (borrowing Element) -> R) -> R? {
-        with(percentile: 1, body)
-    }
-
-    @available(*, deprecated, message: "rewrite: with(percentile: 0.5, $0)")
-    @inlinable
-    public borrowing func withMedian<R: ~Copyable>(_ body: (borrowing Element) -> R) -> R? {
-        with(percentile: 0.5, body)
     }
 }
 

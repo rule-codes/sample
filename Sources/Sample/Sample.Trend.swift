@@ -103,12 +103,4 @@ extension Sample.Trend {
             ties: ties
         )
     }
-
-    @available(*, deprecated, message: "rewrite: init($0, value: $1)")
-    public static func mannKendall<Observations: Swift::Sequence>(
-        _ observations: Observations,
-        value: (Observations.Element) -> Double
-    ) -> Self {
-        Self(observations, value: value)
-    }
 }
