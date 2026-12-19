@@ -21,7 +21,6 @@ final class _SampleBatchStorage<Element: ~Copyable> {
     }
 }
 
-// swift-linter:disable:next unchecked sendable without reason
-// REASON: The storage is immutable after its initializer: the pointer and the count are written once and no member
+// SAFETY: The storage is immutable after its initializer: the pointer and the count are written once and no member
 // writes through the pointer, so a Sendable element is all that crosses threads.
 extension _SampleBatchStorage: @unchecked Sendable where Element: Sendable & ~Copyable {}
