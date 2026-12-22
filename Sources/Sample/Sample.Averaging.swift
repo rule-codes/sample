@@ -78,17 +78,3 @@ extension Sample.Averaging where Element == Int {
         )
     }
 }
-
-extension Sample.Averaging where Element == UInt64 {
-
-    @inlinable
-    public static var natural: Self {
-        .init(
-            zero: 0,
-            adding: { $0 + $1 },
-            dividing: { $0 / UInt64($1) },
-            project: { Double($0) },
-            embed: { UInt64($0) }
-        )
-    }
-}

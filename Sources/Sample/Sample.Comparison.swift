@@ -72,29 +72,6 @@ extension Sample.Comparison {
     }
 }
 
-extension Sample.Comparison where Element == Swift.Duration {
-
-    @inlinable
-    public var change: Double? {
-        change(using: .duration)
-    }
-
-    @inlinable
-    public var isRegression: Bool {
-        isRegression(using: .duration)
-    }
-
-    @inlinable
-    public var isImprovement: Bool {
-        isImprovement(using: .duration)
-    }
-
-    @inlinable
-    public func exceeds(tolerance: Double) -> Bool {
-        exceeds(tolerance: tolerance, using: .duration)
-    }
-}
-
 extension Sample.Comparison where Element == Double {
 
     @inlinable

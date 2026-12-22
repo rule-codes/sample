@@ -40,8 +40,11 @@ extension `Sample.Batch Tests` {
         func `Named sample percentiles select the expected ordered observations`() {
             let batch = Sample.Batch([10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0])
             #expect(batch.p50 == 60.0)
+            #expect(batch.p75 == 80.0)
             #expect(batch.p90 == 100.0)
+            #expect(batch.p95 == 100.0)
             #expect(batch.p99 == 100.0)
+            #expect(batch.p999 == 100.0)
             #expect(batch.min == 10.0)
             #expect(batch.max == 100.0)
         }

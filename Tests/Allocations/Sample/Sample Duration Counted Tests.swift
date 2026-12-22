@@ -27,8 +27,8 @@
         @Test
         func `Sample batch of durations`() {
             let batch = Sample.Batch<Swift.Duration>([.seconds(1), .seconds(2), .seconds(4)])
-            Self.record("Sample.Batch.mean", expected: 0) { Benchmark.consume(batch.mean) }
-            Self.record("Sample.Batch.sum", expected: 0) { Benchmark.consume(batch.sum) }
+            Self.record("Sample.Batch.mean(using:)", expected: 0) { Benchmark.consume(batch.mean(using: .duration)) }
+            Self.record("Sample.Batch.sum(using:)", expected: 0) { Benchmark.consume(batch.sum(using: .duration)) }
             Self.record("Sample.Batch.deviation(_: Sample.Deviation)", expected: 0) {
                 Benchmark.consume(batch.deviation(.standard))
             }
@@ -46,15 +46,17 @@
                 metric: .mean,
                 polarity: .lowerIsBetter
             )
-            Self.record("Sample.Comparison.change", expected: 0) { Benchmark.consume(comparison.change) }
-            Self.record("Sample.Comparison.isRegression", expected: 0) {
-                Benchmark.consume(comparison.isRegression)
+            Self.record("Sample.Comparison.change(using:)", expected: 0) {
+                Benchmark.consume(comparison.change(using: .duration))
             }
-            Self.record("Sample.Comparison.isImprovement", expected: 0) {
-                Benchmark.consume(comparison.isImprovement)
+            Self.record("Sample.Comparison.isRegression(using:)", expected: 0) {
+                Benchmark.consume(comparison.isRegression(using: .duration))
             }
-            Self.record("Sample.Comparison.exceeds(tolerance: Double)", expected: 0) {
-                Benchmark.consume(comparison.exceeds(tolerance: 0.1))
+            Self.record("Sample.Comparison.isImprovement(using:)", expected: 0) {
+                Benchmark.consume(comparison.isImprovement(using: .duration))
+            }
+            Self.record("Sample.Comparison.exceeds(tolerance:using:)", expected: 0) {
+                Benchmark.consume(comparison.exceeds(tolerance: 0.1, using: .duration))
             }
         }
     }

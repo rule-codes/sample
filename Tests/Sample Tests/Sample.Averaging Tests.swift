@@ -69,13 +69,6 @@ extension `Sample.Averaging Tests` {
             #expect(divided == 5.0)
             #expect(averaging.zero == 0.0)
         }
-
-        @Test
-        func `Natural averaging witnesses compute means of UInt64 samples`() {
-            let batch = Sample.Batch<UInt64>([10, 20, 30], sortedBy: .ascending)
-            let result = batch.mean(using: .natural)
-            #expect(result == 20)
-        }
     }
 }
 
