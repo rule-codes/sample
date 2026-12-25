@@ -18,6 +18,10 @@ extension Sample {
     extension Sample.Metric: Swift::Codable {}
 #endif
 
+extension Sample.Metric: Swift::CustomStringConvertible {
+    public var description: Swift::String { rawValue }
+}
+
 extension Sample.Metric {
 
     @inlinable
