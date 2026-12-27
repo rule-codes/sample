@@ -5,21 +5,21 @@ extension Sample {
 
         public var zero: Element
 
-        public var adding: @Sendable (Element, Element) -> Element
+        public var adding: @Sendable (Element, Element) -> Element?
 
-        public var dividing: @Sendable (Element, Int) -> Element
+        public var dividing: @Sendable (Element, Int) -> Element?
 
         public var project: @Sendable (Element) -> Double
 
-        public var embed: @Sendable (Double) -> Element
+        public var embed: @Sendable (Double) -> Element?
 
         @inlinable
         public init(
             zero: Element,
-            adding: @escaping @Sendable (Element, Element) -> Element,
-            dividing: @escaping @Sendable (Element, Int) -> Element,
+            adding: @escaping @Sendable (Element, Element) -> Element?,
+            dividing: @escaping @Sendable (Element, Int) -> Element?,
             project: @escaping @Sendable (Element) -> Double,
-            embed: @escaping @Sendable (Double) -> Element
+            embed: @escaping @Sendable (Double) -> Element?
         ) {
             self.zero = zero
             self.adding = adding
@@ -38,15 +38,29 @@ extension Sample.Averaging where Element == Swift.Duration {
     public static var duration: Self {
         .init(
             zero: .zero,
-            adding: { $0 + $1 },
-            dividing: { $0 / $1 },
+            adding: {
+                let sum = $0.attoseconds.addingReportingOverflow($1.attoseconds)
+                return sum.overflow ? nil : Swift.Duration(attoseconds: sum.partialValue)
+            },
+            dividing: {
+                let quotient = $0.attoseconds.dividedReportingOverflow(by: Int128($1))
+                return quotient.overflow ? nil : Swift.Duration(attoseconds: quotient.partialValue)
+            },
             project: {
                 let parts = $0.attoseconds.quotientAndRemainder(
                     dividingBy: 1_000_000_000_000_000_000
                 )
                 return Double(parts.quotient) + Double(parts.remainder) / 1e18
             },
-            embed: { .seconds($0) }
+            embed: {
+                let whole = $0.rounded(.towardZero)
+                guard let seconds = Int128(exactly: whole),
+                    let fraction = Int128(exactly: (($0 - whole) * 1e18).rounded())
+                else { return nil }
+                let scaled = seconds.multipliedReportingOverflow(by: 1_000_000_000_000_000_000)
+                let sum = scaled.partialValue.addingReportingOverflow(fraction)
+                return scaled.overflow || sum.overflow ? nil : Swift.Duration(attoseconds: sum.partialValue)
+            }
         )
     }
 }
@@ -71,10 +85,16 @@ extension Sample.Averaging where Element == Int {
     public static var integer: Self {
         .init(
             zero: 0,
-            adding: { $0 + $1 },
-            dividing: { $0 / $1 },
+            adding: {
+                let sum = $0.addingReportingOverflow($1)
+                return sum.overflow ? nil : sum.partialValue
+            },
+            dividing: {
+                let quotient = $0.dividedReportingOverflow(by: $1)
+                return quotient.overflow ? nil : quotient.partialValue
+            },
             project: { Double($0) },
-            embed: { Int($0) }
+            embed: { Int(exactly: $0.rounded(.towardZero)) }
         )
     }
 }

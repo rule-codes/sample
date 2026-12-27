@@ -1,26 +1,13 @@
-@safe
 @usableFromInline
-
 final class _SampleBatchStorage<Element: ~Copyable> {
 
     @usableFromInline
-    let base: UnsafeMutablePointer<Element>
+    let elements: UniqueArray<Element>
 
     @usableFromInline
-    let count: Int
-
-    @usableFromInline
-    init(base: UnsafeMutablePointer<Element>, count: Int) {
-        unsafe self.base = base
-        self.count = count
-    }
-
-    deinit {
-        unsafe base.deinitialize(count: count)
-        unsafe base.deallocate()
+    init(_ elements: consuming UniqueArray<Element>) {
+        self.elements = elements
     }
 }
 
-// SAFETY: The storage is immutable after its initializer: the pointer and the count are written once and no member
-// writes through the pointer, so a Sendable element is all that crosses threads.
-extension _SampleBatchStorage: @unchecked Sendable where Element: Sendable & ~Copyable {}
+extension _SampleBatchStorage: Sendable where Element: Sendable & ~Copyable {}

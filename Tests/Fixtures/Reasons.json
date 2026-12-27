@@ -1,0 +1,58 @@
+[
+  {
+    "place": "Sources/Sample/Sample.Batch where Element is Copyable & Sendable.swift deviation unseen",
+    "digest": "398d6ba9e83212fb-bbdf2d5fb0643003",
+    "claim": "safe",
+    "reason": "The capacity is `count`, which reads `_storage.elements.count`: the number of elements the batch already holds, so it is not negative, and a batch whose count times the eight bytes of a Double passes Int.max cannot be held in memory.",
+    "writer": 9701
+  },
+  {
+    "place": "Sources/Sample/Sample.Batch where Element is Copyable & Sendable.swift deviation precondition",
+    "digest": "f5146f93b2cf949c-bbdf2d5fb0643003",
+    "claim": "safe",
+    "reason": "The loop `for index in _storage.elements.indices` appends once per element, and the span has room for `count`, which reads the count of the same `_storage.elements`; `_SampleBatchStorage.elements` is a let.",
+    "writer": 9701
+  },
+  {
+    "place": "Sources/Sample/Sample.Batch where Element is Copyable & Sendable.swift deviation index",
+    "digest": "85edcb0f34ec25d7-bbdf2d5fb0643003",
+    "claim": "safe",
+    "reason": "`guard let med = median` returns for an empty batch, by `guard count > 0` in `with(percentile:_:)`, and the loop appends one deviation per element, so `sorted` holds at least one, and `sorted.count / 2` is below its count.",
+    "writer": 9701
+  },
+  {
+    "place": "Sources/Sample/Sample.Batch where Element is Copyable & Sendable.swift deviation index",
+    "digest": "528a7133b6d797eb-bbdf2d5fb0643003",
+    "claim": "safe",
+    "reason": "The branch runs only when `sorted.count % 2 == 1` is false. The count is at least 1, for `guard let med = median` returns for an empty batch, so it is at least 2, and `middle`, its half, is at least 1 and below the count.",
+    "writer": 9701
+  },
+  {
+    "place": "Sources/Sample/Sample.Batch.swift with index",
+    "digest": "d7a5610336b5e481-96a2448cf1e05eb4",
+    "claim": "safe",
+    "reason": "The guard before it holds `count > 0` and `p >= 0`, so the truncated product is not negative and `Swift.min(index, count - 1)` lies from 0 to the last index of `_storage.elements`, whose count `count` reads.",
+    "writer": 9701
+  },
+  {
+    "place": "Sources/Sample/Sample.Batch.swift _insertionSort index",
+    "digest": "16316638b6c9c81c-0ec72d7bf65143cc",
+    "claim": "safe",
+    "reason": "`index` starts at `end`, an index of `elements`, and only goes down, and `while index > 0` holds before this operand is read, so `index - 1` lies from 0 to below the count, which `swapAt` leaves as it is.",
+    "writer": 9701
+  },
+  {
+    "place": "Sources/Sample/Sample.Batch.swift _insertionSort index",
+    "digest": "a4a422a569c6ab07-0ec72d7bf65143cc",
+    "claim": "safe",
+    "reason": "`index` starts at `end`, an index of `elements`, and only goes down while `index > 0` holds, so it stays an index; `swapAt` leaves the count as it is.",
+    "writer": 9701
+  },
+  {
+    "place": "Sources/Sample/Sample.Batch.swift _insertionSort index",
+    "digest": "bc7d3631641f60b6-0ec72d7bf65143cc",
+    "claim": "safe",
+    "reason": "The condition of the loop, `index > 0`, holds here and `index` is at most `end`, an index of `elements`, so `index - 1` and `index` are both indices.",
+    "writer": 9701
+  }
+]

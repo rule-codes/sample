@@ -94,6 +94,39 @@ extension `Sample.Comparison Tests` {
         }
 
         @Test
+        func `Increasing sample means indicate improvement when higher values are preferred`() {
+            let comparison = Sample.Comparison(
+                baseline: Sample.Batch([10.0]),
+                current: Sample.Batch([15.0]),
+                metric: .mean,
+                polarity: .higherIsBetter
+            )
+            #expect(comparison.isImprovement)
+            #expect(!comparison.isRegression)
+        }
+
+        @Test(arguments: [[0.0], []])
+        func `A baseline of zero or without samples has no relative change`(baseline: [Double]) {
+            let comparison = Sample.Comparison(
+                baseline: Sample.Batch(baseline),
+                current: Sample.Batch([15.0]),
+                metric: .mean,
+                polarity: .lowerIsBetter
+            )
+            #expect(comparison.change == nil)
+            #expect(!comparison.exceeds(tolerance: 0))
+        }
+
+        @Test(arguments: [
+            (Sample.Metric.min, 0.0), (.max, 999), (.median, 500), (.mean, 499.5), (.p50, 500), (.p75, 750), (.p90, 900),
+            (.p95, 950), (.p99, 990), (.p999, 999),
+        ])
+        func `Every sample metric extracts its own statistic`(metric: Sample.Metric, expected: Double) {
+            let batch = Sample.Batch((0..<1000).map(Double.init))
+            #expect(metric.extract(from: batch, using: .real) == expected)
+        }
+
+        @Test
         func `Sample metric extraction returns the requested minimum maximum or mean`() {
             let batch = Sample.Batch([10.0, 20.0, 30.0, 40.0, 50.0])
             let minVal = Sample.Metric.min.extract(from: batch, using: .real)

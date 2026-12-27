@@ -68,7 +68,7 @@ extension Sample.Comparison {
         using averaging: Sample.Averaging<Element>
     ) -> Bool {
         guard let delta = change(using: averaging) else { return false }
-        return Swift::abs(delta) > tolerance
+        return delta.magnitude > tolerance
     }
 }
 

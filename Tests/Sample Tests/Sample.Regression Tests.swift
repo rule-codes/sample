@@ -66,6 +66,15 @@ extension `Sample.Regression Tests`.`Sample regression fits linear relationships
     }
 
     @Test
+    func `The mean squared error divides by the points beyond the two of the line`() throws {
+        let fit = try Sample.Regression.linear([(x: 0, y: 0), (x: 1, y: 3), (x: 2, y: 3), (x: 3, y: 0)])
+
+        #expect(fit.slope == 0)
+        #expect(fit.intercept == 1.5)
+        #expect(fit.meanSquaredError == 4.5)
+    }
+
+    @Test
     func `Constant observations produce a zero regression slope`() throws {
         let x = [1.0, 2.0, 3.0, 4.0, 5.0]
         let y = [7.0, 7.0, 7.0, 7.0, 7.0]

@@ -46,18 +46,18 @@ extension Sample.Trend {
             }
         }
 
-        var statistic = 0
-        if values.count > 1 {
-            for earlierIndex in values.indices.dropLast() {
-                for later in values[values.index(after: earlierIndex)...] {
-                    if later > values[earlierIndex] {
-                        statistic += 1
-                    } else if later < values[earlierIndex] {
-                        statistic -= 1
-                    }
+        var increases = 0
+        var decreases = 0
+        for (offset, earlier) in values.enumerated() {
+            for later in values.dropFirst(offset) {
+                if later > earlier {
+                    increases += 1
+                } else if later < earlier {
+                    decreases += 1
                 }
             }
         }
+        let statistic = increases - decreases
 
         let sampleCount = values.count
         let count = Double(sampleCount)

@@ -1,4 +1,5 @@
 import Cardinal
+import Order
 import Sample
 import Testing
 
@@ -64,10 +65,12 @@ extension `Sample.Batch Tests` {
         }
 
         @Test
-        func `Borrowed sample accessors expose the minimum maximum and median`() {
-            let batch = Sample.Batch(count: Cardinal(3), sortedBy: .ascending) { i in
-                [30, 10, 20][i]
-            }
+        func `Borrowed sample accessors expose the minimum maximum and median`() throws {
+            let batch = try #require(
+                Sample.Batch(count: Cardinal(3), sortedBy: .ascending) { i in
+                    [30, 10, 20][i]
+                }
+            )
             let minVal = batch.with(percentile: 0) { $0 }
             #expect(minVal == 10)
 
@@ -117,8 +120,8 @@ extension `Sample.Batch Tests` {
         }
 
         @Test
-        func `Borrowed percentiles just outside zero to one have no observation`() {
-            let batch = Sample.Batch(count: Cardinal(4), sortedBy: .ascending) { i in [1.0, 2.0, 3.0, 4.0][i] }
+        func `Borrowed percentiles just outside zero to one have no observation`() throws {
+            let batch = try #require(Sample.Batch(count: Cardinal(4), sortedBy: .ascending) { i in [1.0, 2.0, 3.0, 4.0][i] })
             #expect(batch.with(percentile: -0.1) { $0 } == nil)
             #expect(batch.with(percentile: -Double.leastNonzeroMagnitude) { $0 } == nil)
             #expect(batch.with(percentile: 1.0.nextUp) { $0 } == nil)
@@ -128,8 +131,8 @@ extension `Sample.Batch Tests` {
         }
 
         @Test
-        func `Borrowed non-finite and far negative percentiles have no observation`() {
-            let batch = Sample.Batch(count: Cardinal(4), sortedBy: .ascending) { i in [1.0, 2.0, 3.0, 4.0][i] }
+        func `Borrowed non-finite and far negative percentiles have no observation`() throws {
+            let batch = try #require(Sample.Batch(count: Cardinal(4), sortedBy: .ascending) { i in [1.0, 2.0, 3.0, 4.0][i] })
             #expect(batch.with(percentile: -1.0) { $0 } == nil)
             #expect(batch.with(percentile: .nan) { $0 } == nil)
             #expect(batch.with(percentile: .infinity) { $0 } == nil)
@@ -177,8 +180,8 @@ extension `Sample.Batch Tests` {
         }
 
         @Test
-        func `Percentiles just below one select the maximum of a large batch`() {
-            let batch = Sample.Batch(count: Cardinal(1000), sortedBy: .ascending) { i in Double(i) }
+        func `Percentiles just below one select the maximum of a large batch`() throws {
+            let batch = try #require(Sample.Batch(count: Cardinal(1000), sortedBy: .ascending) { i in Double(i) })
             #expect(batch.percentile(0.999) == 999.0)
             #expect(batch.percentile(1.0.nextDown) == 999.0)
             #expect(batch.percentile(1.0) == 999.0)
@@ -186,9 +189,9 @@ extension `Sample.Batch Tests` {
         }
 
         @Test
-        func `Every valid percentile selects the truncated index of a small batch`() {
+        func `Every valid percentile selects the truncated index of a small batch`() throws {
             for count in (1...9) {
-                let batch = Sample.Batch(count: Cardinal(UInt(count)), sortedBy: .ascending) { i in i }
+                let batch = try #require(Sample.Batch(count: Cardinal(UInt(count)), sortedBy: .ascending) { i in i })
                 let percentiles = (0...64).map { Double($0) / 64 } + [Double.leastNonzeroMagnitude, 1.0.nextDown]
                 for p in percentiles {
                     let expected = Swift::min(Int(Double(count) * p), count - 1)
@@ -198,12 +201,49 @@ extension `Sample.Batch Tests` {
         }
 
         @Test
+        func `Values that are not a number stand after every number`() throws {
+            let batch = Sample.Batch([2.0, .nan, 3.0, -.infinity, .nan, 1.0])
+            #expect(batch.min == -.infinity)
+            #expect(batch.percentile(0.2) == 1.0)
+            #expect(batch.percentile(0.4) == 2.0)
+            #expect(batch.median == 3.0)
+            #expect(try #require(batch.percentile(0.7)).isNaN)
+            #expect(try #require(batch.max).isNaN)
+        }
+
+        @Test
         func `Copied sample batches preserve their count and extrema`() {
             let batch1 = Sample.Batch([1.0, 2.0, 3.0])
             let batch2 = batch1
             #expect(batch1.count == batch2.count)
             #expect(batch1.min == batch2.min)
             #expect(batch1.max == batch2.max)
+        }
+
+        @Test(arguments: [Cardinal(UInt.max), Cardinal(UInt(Int.max) + 1), Cardinal(UInt(Int.max))])
+        func `A count whose elements exceed the address space makes no batch`(count: Cardinal) {
+            #expect(Sample.Batch(count: count, sortedBy: .ascending) { i in i } == nil)
+        }
+
+        @Test
+        func `Observations that cannot be copied are sorted and borrowed`() throws {
+            struct Reading: ~Copyable {
+                let value: Int
+            }
+            let comparator = Order.Comparator<Reading> { lhs, rhs in Order.Comparison(lhs.value, rhs.value) }
+            let values = [4, 1, 3, 1, 5, 2]
+            guard
+                let batch = Sample.Batch(
+                    count: Cardinal(6),
+                    sortedBy: comparator,
+                    initializingWith: { Reading(value: values[$0]) }
+                )
+            else {
+                Issue.record("six readings fit in a batch")
+                return
+            }
+            let sorted = [0, 0.2, 0.4, 0.5, 0.7, 1].map { p in batch.with(percentile: p) { $0.value } }
+            #expect(sorted == [1, 1, 2, 3, 4, 5])
         }
     }
 }

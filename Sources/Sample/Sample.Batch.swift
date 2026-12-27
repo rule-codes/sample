@@ -12,7 +12,7 @@ extension Sample {
 
 extension Sample.Batch where Element: ~Copyable {
     @inlinable
-    public var count: Int { _storage.count }
+    public var count: Int { _storage.elements.count }
 
     @inlinable
     public var isEmpty: Bool { count == 0 }
@@ -25,18 +25,20 @@ extension Sample.Batch: Swift::Sendable where Element: Swift::Sendable {}
 extension Sample.Batch where Element: ~Copyable {
 
     @inlinable
-    public init(
+    public init?(
         count: Cardinal,
         sortedBy comparator: Order.Comparator<Element>,
         initializingWith body: (Int) -> Element
     ) {
-        let count = Int(bitPattern: count)
-        let pointer = UnsafeMutablePointer<Element>.allocate(capacity: Swift::max(count, 1))
-        for i in (0..<count) {
-            unsafe (pointer + i).initialize(to: body(i))
+        guard let count = Int(exactly: count),
+            !count.multipliedReportingOverflow(by: MemoryLayout<Element>.stride).overflow
+        else { return nil }
+        var elements = UniqueArray<Element>(capacity: count)
+        for index in (0..<count) {
+            elements.append(body(index))
         }
-        unsafe Self._insertionSort(pointer, count: count, comparator: comparator)
-        self._storage = unsafe _SampleBatchStorage(base: pointer, count: count)
+        Self._insertionSort(&elements, comparator: comparator)
+        self._storage = _SampleBatchStorage(elements)
     }
 
     @inlinable
@@ -44,35 +46,24 @@ extension Sample.Batch where Element: ~Copyable {
         percentile p: Double,
         _ body: (borrowing Element) -> R
     ) -> R? {
-        guard count > 0, (0.0...1.0).contains(p) else { return nil }
-        let index = Int(Double(count) * p)
-
-        let clamped = Swift::min(index, count - 1)
-        return unsafe body((self._storage.base + clamped).pointee)
+        guard count > 0, p >= 0, p <= 1, let index = Int(exactly: (Double(count) * p).rounded(.towardZero))
+        else { return nil }
+        return body(_storage.elements[Swift::min(index, count - 1)])
     }
 }
 
 extension Sample.Batch where Element: ~Copyable {
 
-    @usableFromInline
+    @inlinable
     static func _insertionSort(
-        _ base: UnsafeMutablePointer<Element>,
-        count: Int,
+        _ elements: inout UniqueArray<Element>,
         comparator: Order.Comparator<Element>
     ) {
-        guard count > 1 else { return }
-        for i in (1..<count) {
-            var j = i
-            while j > 0 {
-                let shouldSwap = unsafe comparator(
-                    (base + j - 1).pointee,
-                    (base + j).pointee
-                ).isGreater
-                guard shouldSwap else { break }
-                let temp = unsafe (base + j).move()
-                unsafe (base + j).initialize(to: (base + j - 1).move())
-                unsafe (base + j - 1).initialize(to: temp)
-                j -= 1
+        for end in elements.indices {
+            var index = end
+            while index > 0, comparator(elements[index - 1], elements[index]).isGreater {
+                elements.swapAt(index - 1, index)
+                index -= 1
             }
         }
     }

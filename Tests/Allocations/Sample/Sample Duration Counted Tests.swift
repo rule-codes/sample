@@ -19,7 +19,7 @@
                         count: Cardinal(UInt(values.count)),
                         sortedBy: comparator,
                         initializingWith: { values[$0] }
-                    ).count
+                    )?.count
                 )
             }
         }

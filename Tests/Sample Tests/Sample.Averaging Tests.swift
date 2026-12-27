@@ -79,3 +79,94 @@ extension `Sample.Averaging Tests`.`Sample averaging projects values into sums m
         #expect(averaging.project(.seconds(seconds)) == seconds)
     }
 }
+
+extension `Sample.Averaging Tests`.`Sample averaging projects values into sums means and deviations` {
+
+    @Test
+    func `Integer sums beyond the largest integer have no sum and no mean`() {
+        let averaging = Sample.Averaging<Int>.integer
+        #expect(averaging.adding(.max - 1, 1) == .max)
+        #expect(averaging.adding(.max, 1) == nil)
+        #expect(averaging.adding(.min, -1) == nil)
+        #expect(Sample.Batch([Int.max, 1]).sum(using: .integer) == nil)
+        #expect(Sample.Batch([Int.max, 1]).mean == nil)
+        #expect(Sample.Batch([Int.max, 1]).deviation(.standard, using: .integer) == nil)
+    }
+
+    @Test
+    func `Integers have no quotient by zero nor beyond the largest integer`() {
+        let averaging = Sample.Averaging<Int>.integer
+        #expect(averaging.dividing(-7, 2) == -3)
+        #expect(averaging.dividing(7, 0) == nil)
+        #expect(averaging.dividing(.min, -1) == nil)
+    }
+
+    @Test
+    func `Integers embed only the numbers they can hold`() {
+        let averaging = Sample.Averaging<Int>.integer
+        #expect(averaging.embed(2.9) == 2)
+        #expect(averaging.embed(-2.9) == -2)
+        #expect(averaging.embed(0x1p63.nextDown) == Int(0x1p63.nextDown))
+        #expect(averaging.embed(-0x1p63) == .min)
+        for number in [0x1p63, (-0x1p63).nextDown, .infinity, -.infinity, .nan] {
+            #expect(averaging.embed(number) == nil)
+        }
+    }
+
+    @Test
+    func `Durations beyond the native extent have no sum and no mean`() {
+        let averaging = Sample.Averaging<Swift.Duration>.duration
+        let largest = Swift.Duration(attoseconds: .max)
+        let one = Swift.Duration(attoseconds: 1)
+        #expect(averaging.adding(largest - one, one) == largest)
+        #expect(averaging.adding(largest, one) == nil)
+        #expect(averaging.adding(.init(attoseconds: .min), .zero - one) == nil)
+        #expect(Sample.Batch([largest, one]).sum(using: averaging) == nil)
+        #expect(Sample.Batch([largest, one]).mean(using: averaging) == nil)
+    }
+
+    @Test
+    func `Durations have no quotient by zero nor beyond the native extent`() {
+        let averaging = Sample.Averaging<Swift.Duration>.duration
+        #expect(averaging.dividing(.init(attoseconds: -7), 2) == .init(attoseconds: -3))
+        #expect(averaging.dividing(.seconds(7), 0) == nil)
+        #expect(averaging.dividing(.init(attoseconds: .min), -1) == nil)
+    }
+
+    @Test
+    func `Durations embed seconds up to the native extent`() {
+        let averaging = Sample.Averaging<Swift.Duration>.duration
+        let beyond = 0x1p127 / 1e18
+        #expect(averaging.embed(beyond.nextDown) == .seconds(beyond.nextDown))
+        #expect(averaging.embed(-beyond.nextDown) == .seconds(-beyond.nextDown))
+        for number in [beyond.nextUp, -beyond.nextUp, 1e30, .infinity, -.infinity, .nan] {
+            #expect(averaging.embed(number) == nil)
+        }
+    }
+
+    @Test
+    func `A median deviation wider than any duration has no value`() {
+        let batch = Sample.Batch([Swift.Duration(attoseconds: .min), .init(attoseconds: .max)])
+        #expect(batch.deviation(.medianAbsolute) == nil)
+        #expect(batch.outliers() == nil)
+    }
+
+    @Test
+    func `Durations within the native extent follow the operators of the standard library`() {
+        let averaging = Sample.Averaging<Swift.Duration>.duration
+        var state: UInt64 = 0x91a3_7bc8_456d_20ef
+        func next() -> Int64 {
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Int64(bitPattern: state)
+        }
+        for _ in (0..<4096) {
+            let lhs = Swift.Duration(secondsComponent: next(), attosecondsComponent: next())
+            let rhs = Swift.Duration(secondsComponent: next(), attosecondsComponent: next())
+            let divisor = Int(next() >> 40) | 1
+            let seconds = Double(next()) / Double(sign: .plus, exponent: Int(next() & 63), significand: 1)
+            #expect(averaging.adding(lhs, rhs) == lhs + rhs)
+            #expect(averaging.dividing(lhs, divisor) == lhs / divisor)
+            #expect(averaging.embed(seconds) == .seconds(seconds))
+        }
+    }
+}

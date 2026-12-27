@@ -39,6 +39,12 @@ extension `Sample.Trend+MannKendall Tests`.`Mann Kendall trends quantify ordered
     }
 
     @Test
+    func `Mixed observations subtract the decreasing pairs from the increasing pairs`() {
+        #expect(Sample.Trend([3.0, 1.0, 2.0], value: { $0 }).statistic == -1)
+        #expect(Sample.Trend([2.0, 1.0, 3.0, 3.0], value: { $0 }).statistic == 3)
+    }
+
+    @Test
     func `ties correct the variance`() {
         let trend = Sample.Trend([1.0, 1.0, 2.0, 2.0], value: { $0 })
 
