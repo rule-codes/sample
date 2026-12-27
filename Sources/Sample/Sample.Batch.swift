@@ -25,6 +25,7 @@ extension Sample.Batch: Swift::Sendable where Element: Swift::Sendable {}
 extension Sample.Batch where Element: ~Copyable {
 
     @inlinable
+    @inline(__always)
     public init?(
         count: Cardinal,
         sortedBy comparator: Order.Comparator<Element>,
