@@ -1,12 +1,5 @@
 [
   {
-    "place": "Sources/Sample/Sample.Batch where Element is Copyable & Sendable.swift deviation unseen",
-    "digest": "398d6ba9e83212fb-bbdf2d5fb0643003",
-    "claim": "safe",
-    "reason": "The capacity is `count`, which reads `_storage.elements.count`: the number of elements the batch already holds, so it is not negative, and a batch whose count times the eight bytes of a Double passes Int.max cannot be held in memory.",
-    "writer": 9701
-  },
-  {
     "place": "Sources/Sample/Sample.Batch where Element is Copyable & Sendable.swift deviation precondition",
     "digest": "f5146f93b2cf949c-bbdf2d5fb0643003",
     "claim": "safe",
