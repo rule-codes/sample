@@ -220,7 +220,7 @@ extension `Sample.Batch Tests` {
             #expect(batch1.max == batch2.max)
         }
 
-        @Test(arguments: [Cardinal(UInt.max), Cardinal(UInt(Int.max) + 1), Cardinal(UInt(Int.max))])
+        @Test(arguments: [Cardinal.max, Cardinal(UInt(Int.max) + 1), Cardinal(UInt(Int.max))])
         func `A count whose elements exceed the address space makes no batch`(count: Cardinal) {
             #expect(Sample.Batch(count: count, sortedBy: .ascending) { i in i } == nil)
         }
